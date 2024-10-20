@@ -1,5 +1,4 @@
-use vectus::document::DocBuilder;
-use vectus::{model::ModelType, StorageType, Vectus};
+use vectus::{document::DocBuilder, model::ModelType, StorageType, Vectus};
 
 fn main() {
     let docs = vec![
