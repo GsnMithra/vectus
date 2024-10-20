@@ -36,7 +36,7 @@ impl Vectus {
             ef_construction: 400,
             m: 32,
             m_max: 64,
-            norm: 0.5,
+            norm: 0.8,
             entry: None,
         };
 
@@ -69,6 +69,7 @@ impl Vectus {
 
         self.embeddings =
             Array2::from_shape_vec((docs.len(), embeddings[0].len()), embeddings.concat()).unwrap();
+
         Ok(())
     }
 
@@ -76,7 +77,7 @@ impl Vectus {
         match self.storage_type {
             StorageType::InMemory => {
                 let level = self.hnsw.random_level();
-                let node = HNSWNode::new(self.hnsw.len(), level);
+                let mut node = HNSWNode::new(embedding.clone(), self.hnsw.len(), level);
                 self.hnsw.insert(node);
             }
             StorageType::Persistent => {
