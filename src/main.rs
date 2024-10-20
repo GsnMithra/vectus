@@ -1,5 +1,5 @@
 use vectus::document::DocBuilder;
-use vectus::{model::ModelType, Vectus};
+use vectus::{model::ModelType, StorageType, Vectus};
 
 fn main() {
     let docs = vec![
@@ -21,7 +21,7 @@ fn main() {
             .build(),
     ];
 
-    let mut vectus = Vectus::new(ModelType::OpenAI);
+    let mut vectus = Vectus::new(ModelType::OpenAI, StorageType::InMemory);
     vectus.add_documents(&docs);
 
     println!("{:?}", vectus.embeddings);

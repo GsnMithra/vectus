@@ -1220,6 +1220,7 @@ name = "vectus"
 version = "0.1.0"
 dependencies = [
  "ndarray",
+ "rand",
  "reqwest",
  "serde",
  "tokio",
