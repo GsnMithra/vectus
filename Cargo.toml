@@ -18,3 +18,7 @@ features = [
     "macro-diagnostics",
     "serde"
 ]
+
+exclude = [
+    "README.md",
+]
