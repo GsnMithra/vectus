@@ -1,7 +1,3 @@
-Here’s a draft for the README file for your vector database project "Vectus":
-
----
-
 # Vectus (Alpha)
 
 **Vectus** is a high-performance, graph-based vector database built from scratch in Rust. It provides efficient similarity search capabilities for large-scale vector data, making it ideal for applications like recommendation systems, image retrieval, natural language processing, and more.
