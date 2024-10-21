@@ -1,25 +1,11 @@
+pub mod metric;
+mod node;
+
+use metric::Metric;
 use ndarray::Array1;
+use node::HNSWNode;
 use rand::Rng;
 use std::cmp::Ordering;
-
-#[derive(Debug, Clone)]
-pub struct HNSWNode {
-    id: usize,
-    neighbors: Vec<usize>,
-    level: usize,
-    embedding: Array1<f64>,
-}
-
-impl HNSWNode {
-    pub fn new(embedding: Array1<f64>, id: usize) -> HNSWNode {
-        HNSWNode {
-            id,
-            level: 0,
-            neighbors: Vec::new(),
-            embedding,
-        }
-    }
-}
 
 pub struct HNSW {
     nodes: Vec<HNSWNode>,
@@ -27,9 +13,10 @@ pub struct HNSW {
     ef_construction: usize,
     m: usize,
     m_max: usize,
-    pub(crate) norm: f64,
+    norm: f64,
     entry: Option<usize>,
     level: usize,
+    metric: Metric,
 }
 
 #[derive(Default)]
@@ -40,6 +27,7 @@ pub struct HNSWInitializer {
     pub m_max: usize,
     pub norm: f64,
     pub entry: Option<usize>,
+    pub metric: Metric,
 }
 
 impl HNSW {
@@ -57,6 +45,7 @@ impl HNSW {
             norm: hnsw_init.norm,
             entry: hnsw_init.entry,
             level: 0,
+            metric: hnsw_init.metric,
         }
     }
 
@@ -74,7 +63,9 @@ impl HNSW {
         self.entry.unwrap()
     }
 
-    pub fn insert(&mut self, mut node: HNSWNode) {
+    pub fn insert(&mut self, embedding: &Array1<f64>, id: usize) {
+        let mut node = HNSWNode::new(embedding.clone(), id);
+
         let node_level = self.random_level();
         node.level = node_level;
 
@@ -159,7 +150,9 @@ impl HNSW {
         }
     }
 
-    pub fn search(&self, node: HNSWNode, k: usize) -> Vec<usize> {
+    pub fn search(&self, query_emb: Array1<f64>, id: usize, k: usize) -> Vec<usize> {
+        let node = HNSWNode::new(query_emb.clone(), id);
+
         if self.entry.is_none() {
             return Vec::new();
         }
@@ -169,15 +162,11 @@ impl HNSW {
             closest_node = self.greedy_search(node.clone(), closest_node, level);
         }
 
-        // Once we are at the lowest level, perform a final search to gather neighbors
         let neighbors = self.get_neighbors(node, closest_node, 0);
         neighbors
     }
 
     fn distance(&self, emb1: &Array1<f64>, emb2: &Array1<f64>) -> f64 {
-        emb1.iter()
-            .zip(emb2.iter())
-            .map(|(a, b)| (a - b).powi(2))
-            .sum()
+        self.metric.distance(emb1, emb2)
     }
 }

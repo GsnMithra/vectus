@@ -5,9 +5,10 @@ use std::env;
 pub mod document;
 pub(crate) mod hnsw;
 pub mod model;
+pub use hnsw::metric;
 
 use document::{DocBuilder, Document};
-use hnsw::{HNSWInitializer, HNSWNode, HNSW};
+use hnsw::{metric::Metric, HNSWInitializer, HNSW};
 use model::{Model, ModelType};
 
 #[derive(Debug)]
@@ -25,19 +26,20 @@ pub struct Vectus {
 }
 
 impl Vectus {
-    pub fn new(model_name: ModelType, storage_type: StorageType) -> Vectus {
+    pub fn new(model_name: ModelType, storage_type: StorageType, metric: Metric) -> Vectus {
         let model = Model::new(
             ModelType::OpenAI,
-            env::var("OPENAI_API_KEY").expect("API key not found!"),
+            env::var("OPENAI_API_KEY").expect("Please set the OPENAI_API_KEY environment variable"),
         );
 
         let initializer = HNSWInitializer {
             max_level: 12,
-            ef_construction: 400,
+            ef_construction: 350,
             m: 32,
             m_max: 64,
-            norm: 0.8,
+            norm: 3.0,
             entry: None,
+            metric,
         };
 
         Vectus {
@@ -49,15 +51,14 @@ impl Vectus {
         }
     }
 
-    pub fn get_relevant_documents(&self, query: &String, k: usize) -> Vec<Document> {
+    pub fn get_k_relevant_documents(&self, query: &String, k: usize) -> Vec<Document> {
         let query_embedding = match self.model.get_embedding(query) {
             Ok(embedding) => embedding,
             Err(e) => panic!("Error getting embedding: {}", e),
         };
 
         let query_emb = Array1::from_vec(query_embedding.clone());
-        let node = HNSWNode::new(query_emb.clone(), self.hnsw.len());
-        let mut result = self.hnsw.search(node, k);
+        let mut result = self.hnsw.search(query_emb.clone(), self.hnsw.len(), k);
 
         let mut relevant_docs: Vec<Document> = Vec::new();
         for i in 0..k {
@@ -80,9 +81,10 @@ impl Vectus {
                 Err(e) => panic!("Error getting embedding: {}", e),
             };
 
-            self.store_emb_db(Array1::from_vec(embedding.clone()));
-            embeddings.push(embedding);
+            let nembd = Array1::from_vec(embedding.clone());
+            self.store_emb_db(&nembd);
             self.documents.push(doc.clone());
+            embeddings.push(embedding);
         }
 
         self.embeddings =
@@ -91,11 +93,10 @@ impl Vectus {
         Ok(())
     }
 
-    fn store_emb_db(&mut self, embedding: Array1<f64>) {
+    fn store_emb_db(&mut self, embedding: &Array1<f64>) {
         match self.storage_type {
             StorageType::InMemory => {
-                let mut node = HNSWNode::new(embedding.clone(), self.hnsw.len());
-                self.hnsw.insert(node);
+                self.hnsw.insert(embedding, self.hnsw.len());
             }
             StorageType::Persistent => {
                 panic!("{:?} Not implemented yet!", self.storage_type);

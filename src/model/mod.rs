@@ -32,7 +32,7 @@ impl Model {
     pub fn new(model_name: ModelType, api_key: String) -> Self {
         match model_name {
             ModelType::OpenAI => Model {
-                name: "text-embedding-ada-002".to_string(),
+                name: "text-embedding-3-large".to_string(),
                 url: "https://api.openai.com/v1/embeddings".to_string(),
                 api_key,
             },

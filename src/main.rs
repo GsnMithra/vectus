@@ -1,4 +1,4 @@
-use vectus::{document::DocBuilder, model::ModelType, StorageType, Vectus};
+use vectus::{document::DocBuilder, metric::Metric, model::ModelType, StorageType, Vectus};
 
 fn main() {
     let docs = vec![
@@ -122,15 +122,37 @@ fn main() {
             .add_metadata("author", "Sam")
             .add_metadata("title", "Space Exploration Trends")
             .build(),
+        DocBuilder::new()
+            .with_page_content("Sam's latest analysis of space exploration goes in depth with the discovery of new planets and the potential for life on other planets.")
+            .add_metadata("author", "Sam")
+            .add_metadata("date", "2021-09-09")
+            .add_metadata("title", "Space Exploration Trends")
+            .build()
     ];
 
-    let mut vectus = Vectus::new(ModelType::OpenAI, StorageType::InMemory);
-    vectus.add_documents(&docs).expect("Error adding documents");
+    let mut vectus = Vectus::new(ModelType::OpenAI, StorageType::InMemory, Metric::Euclidean);
 
-    let query = "Artificial Neural Network.".to_string();
-    let relevant_docs = vectus.get_relevant_documents(&query, 2);
+    let time_adding_before = std::time::Instant::now();
+    vectus.add_documents(&docs).expect("Error adding documents");
+    let time_adding_after = std::time::Instant::now();
+
+    let query = "Space exploration.".to_string();
+
+    let time_searching_before = std::time::Instant::now();
+    let relevant_docs = vectus.get_k_relevant_documents(&query, 2);
+    let time_searching_after = std::time::Instant::now();
 
     for doc in relevant_docs {
         println!("Document: {}", doc.page_content);
     }
+
+    println!(
+        "Time taken to add documents in seconds: {:?}",
+        time_adding_after.duration_since(time_adding_before)
+    );
+
+    println!(
+        "Time taken to search for relevant documents: {:?}",
+        time_searching_after.duration_since(time_searching_before)
+    );
 }
