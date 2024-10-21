@@ -2,6 +2,8 @@
 name = "vectus"
 version = "0.1.0"
 edition = "2021"
+description = "A vector database implemented in Rust for learning purposes."
+license = "MIT"
 
 [dependencies]
 ndarray = "0.16.1"
