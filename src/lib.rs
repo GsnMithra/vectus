@@ -49,6 +49,24 @@ impl Vectus {
         }
     }
 
+    pub fn get_relevant_documents(&self, query: &String, k: usize) -> Vec<Document> {
+        let query_embedding = match self.model.get_embedding(query) {
+            Ok(embedding) => embedding,
+            Err(e) => panic!("Error getting embedding: {}", e),
+        };
+
+        let query_emb = Array1::from_vec(query_embedding.clone());
+        let node = HNSWNode::new(query_emb.clone(), self.hnsw.len());
+        let mut result = self.hnsw.search(node, k);
+
+        let mut relevant_docs: Vec<Document> = Vec::new();
+        for i in 0..k {
+            relevant_docs.push(self.documents[result[i]].clone());
+        }
+
+        relevant_docs
+    }
+
     pub fn add_documents(&mut self, docs: &Vec<Document>) -> Result<(), String> {
         let mut embeddings: Vec<Vec<f64>> = Vec::new();
 
@@ -76,8 +94,7 @@ impl Vectus {
     fn store_emb_db(&mut self, embedding: Array1<f64>) {
         match self.storage_type {
             StorageType::InMemory => {
-                let level = self.hnsw.random_level();
-                let mut node = HNSWNode::new(embedding.clone(), self.hnsw.len(), level);
+                let mut node = HNSWNode::new(embedding.clone(), self.hnsw.len());
                 self.hnsw.insert(node);
             }
             StorageType::Persistent => {
