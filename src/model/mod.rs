@@ -1,5 +1,5 @@
 use serde::{Deserialize, Serialize};
-use std::error::Error;
+use std::{error::Error, sync::Arc};
 
 #[derive(Serialize)]
 struct EmbeddingRequest {
@@ -23,18 +23,18 @@ pub enum ModelType {
 }
 
 pub struct Model {
-    pub name: String,
-    pub url: String,
-    pub api_key: String,
+    pub name: Arc<String>,
+    pub url: Arc<String>,
+    pub api_key: Arc<String>,
 }
 
 impl Model {
     pub fn new(model_name: ModelType, api_key: String) -> Self {
         match model_name {
             ModelType::OpenAI => Model {
-                name: "text-embedding-3-large".to_string(),
-                url: "https://api.openai.com/v1/embeddings".to_string(),
-                api_key,
+                name: "text-embedding-3-large".to_string().into(),
+                url: "https://api.openai.com/v1/embeddings".to_string().into(),
+                api_key: api_key.into(),
             },
         }
     }
@@ -42,14 +42,14 @@ impl Model {
     pub async fn get_embedding(&self, input: &String) -> Result<Vec<f64>, Box<dyn Error>> {
         let request = EmbeddingRequest {
             input: input.clone(),
-            model: self.name.clone(),
+            model: self.name.to_string(),
             encoding_format: "float".to_string(),
         };
 
         let client = reqwest::Client::new();
 
         let response = client
-            .post(&self.url)
+            .post(&*self.url)
             .header("Authorization", format!("Bearer {}", self.api_key))
             .json(&request)
             .send()
