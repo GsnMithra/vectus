@@ -1,6 +1,7 @@
 use vectus::{document::DocBuilder, metric::Metric, model::ModelType, StorageType, Vectus};
 
-fn main() {
+#[tokio::main]
+async fn main() {
     let docs = vec![
         DocBuilder::new()
             .with_page_content("This is my journal, I'm Alice. Today I went for a walk in the park and saw a beautiful sunset. The colors were amazing - deep oranges and purples streaked across the sky.")
@@ -133,13 +134,16 @@ fn main() {
     let mut vectus = Vectus::new(ModelType::OpenAI, StorageType::InMemory, Metric::Euclidean);
 
     let time_adding_before = std::time::Instant::now();
-    vectus.add_documents(&docs).expect("Error adding documents");
+    vectus
+        .add_documents(&docs)
+        .await
+        .expect("Error adding documents");
     let time_adding_after = std::time::Instant::now();
 
     let query = "Space exploration.".to_string();
 
     let time_searching_before = std::time::Instant::now();
-    let relevant_docs = vectus.get_k_relevant_documents(&query, 2);
+    let relevant_docs = vectus.get_k_relevant_documents(&query, 2).await;
     let time_searching_after = std::time::Instant::now();
 
     for doc in relevant_docs {
