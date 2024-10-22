@@ -28,6 +28,9 @@ pub struct Model {
     pub api_key: Arc<String>,
 }
 
+unsafe impl Send for Model {}
+unsafe impl Sync for Model {}
+
 impl Model {
     pub fn new(model_name: ModelType, api_key: String) -> Self {
         match model_name {
