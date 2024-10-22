@@ -39,7 +39,6 @@ impl Model {
         }
     }
 
-    #[tokio::main]
     pub async fn get_embedding(&self, input: &String) -> Result<Vec<f64>, Box<dyn Error>> {
         let request = EmbeddingRequest {
             input: input.clone(),
@@ -48,6 +47,7 @@ impl Model {
         };
 
         let client = reqwest::Client::new();
+
         let response = client
             .post(&self.url)
             .header("Authorization", format!("Bearer {}", self.api_key))

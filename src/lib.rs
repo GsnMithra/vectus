@@ -51,8 +51,8 @@ impl Vectus {
         }
     }
 
-    pub fn get_k_relevant_documents(&self, query: &String, k: usize) -> Vec<Document> {
-        let query_embedding = match self.model.get_embedding(query) {
+    pub async fn get_k_relevant_documents(&self, query: &String, k: usize) -> Vec<Document> {
+        let query_embedding = match self.model.get_embedding(query).await {
             Ok(embedding) => embedding,
             Err(e) => panic!("Error getting embedding: {}", e),
         };
@@ -68,7 +68,7 @@ impl Vectus {
         relevant_docs
     }
 
-    pub fn add_documents(&mut self, docs: &Vec<Document>) -> Result<(), String> {
+    pub async fn add_documents(&mut self, docs: &Vec<Document>) -> Result<(), String> {
         let mut embeddings: Vec<Vec<f64>> = Vec::new();
 
         if docs.len() == 0 {
@@ -76,7 +76,7 @@ impl Vectus {
         }
 
         for doc in docs {
-            let embedding: Vec<f64> = match self.model.get_embedding(&doc.page_content) {
+            let embedding: Vec<f64> = match self.model.get_embedding(&doc.page_content).await {
                 Ok(embedding) => embedding,
                 Err(e) => panic!("Error getting embedding: {}", e),
             };
