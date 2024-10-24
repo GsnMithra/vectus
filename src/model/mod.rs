@@ -1,3 +1,4 @@
+use reqwest::Client;
 use serde::{Deserialize, Serialize};
 use std::{error::Error, sync::Arc};
 
@@ -28,9 +29,6 @@ pub struct Model {
     pub api_key: Arc<String>,
 }
 
-unsafe impl Send for Model {}
-unsafe impl Sync for Model {}
-
 impl Model {
     pub fn new(model_name: ModelType, api_key: String) -> Self {
         match model_name {
@@ -49,7 +47,7 @@ impl Model {
             encoding_format: "float".to_string(),
         };
 
-        let client = reqwest::Client::new();
+        let client = Client::new();
 
         let response = client
             .post(&*self.url)

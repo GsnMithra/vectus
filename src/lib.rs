@@ -1,6 +1,4 @@
 #![allow(unused)]
-use ndarray::{Array1, Array2};
-use std::env;
 
 pub mod document;
 pub(crate) mod hnsw;
@@ -10,7 +8,10 @@ pub use hnsw::metric;
 use document::{DocBuilder, Document};
 use hnsw::{metric::Metric, HNSWInitializer, HNSW};
 use model::{Model, ModelType};
-use std::sync::{Arc, Mutex, RwLock};
+use ndarray::{Array1, Array2};
+use std::env;
+use std::sync::Arc;
+use tokio::sync::Mutex;
 
 #[derive(Debug)]
 pub enum StorageType {
@@ -20,14 +21,11 @@ pub enum StorageType {
 
 pub struct Vectus {
     pub model: Arc<Model>,
-    pub embeddings: Arc<RwLock<Array2<f64>>>,
-    pub documents: Arc<RwLock<Vec<Document>>>,
+    pub embeddings: Arc<Mutex<Array2<f64>>>,
+    pub documents: Arc<Mutex<Vec<Document>>>,
     storage_type: StorageType,
     hnsw: Arc<Mutex<HNSW>>,
 }
-
-unsafe impl Send for Vectus {}
-unsafe impl Sync for Vectus {}
 
 impl Vectus {
     pub fn new(model_name: ModelType, storage_type: StorageType, metric: Metric) -> Vectus {
@@ -48,8 +46,8 @@ impl Vectus {
 
         Vectus {
             model: model.into(),
-            embeddings: RwLock::new(Array2::zeros((0, 0))).into(),
-            documents: RwLock::new(Vec::new()).into(),
+            embeddings: Mutex::new(Array2::zeros((0, 0))).into(),
+            documents: Mutex::new(Vec::new()).into(),
             storage_type,
             hnsw: Mutex::new(HNSW::new(initializer)).into(),
         }
@@ -62,11 +60,11 @@ impl Vectus {
         };
 
         let query_emb = Array1::from_vec(query_embedding.clone());
-        let hnsw_guard = self.hnsw.lock().unwrap();
+        let hnsw_guard = self.hnsw.lock().await;
         let result = hnsw_guard.search(query_emb.clone(), hnsw_guard.len(), k);
         drop(hnsw_guard);
 
-        let docs_guard = self.documents.read().unwrap();
+        let docs_guard = self.documents.lock().await;
         let mut relevant_docs: Vec<Document> = Vec::new();
         for i in 0..k {
             relevant_docs.push(docs_guard[result[i]].clone());
@@ -89,27 +87,27 @@ impl Vectus {
             };
 
             let nembd = Array1::from_vec(embedding.clone());
-            self.store_emb_db(&nembd);
+            self.store_emb_db(&nembd).await;
             embeddings.push(embedding);
         }
 
-        let mut docs_guard = self.documents.write().unwrap();
+        let mut docs_guard = self.documents.lock().await;
         for doc in docs {
             docs_guard.push(doc.clone());
         }
         drop(docs_guard);
 
-        let mut embeddings_guard = self.embeddings.write().unwrap();
+        let mut embeddings_guard = self.embeddings.lock().await;
         *embeddings_guard =
             Array2::from_shape_vec((docs.len(), embeddings[0].len()), embeddings.concat()).unwrap();
 
         Ok(())
     }
 
-    fn store_emb_db(&self, embedding: &Array1<f64>) {
+    async fn store_emb_db(&self, embedding: &Array1<f64>) {
         match self.storage_type {
             StorageType::InMemory => {
-                let mut hnsw_guard = self.hnsw.lock().unwrap();
+                let mut hnsw_guard = self.hnsw.lock().await;
                 let len = hnsw_guard.len();
                 hnsw_guard.insert(&embedding, len);
                 drop(hnsw_guard);
