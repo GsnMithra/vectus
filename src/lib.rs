@@ -61,7 +61,9 @@ impl Vectus {
 
         let query_emb = Array1::from_vec(query_embedding.clone());
         let hnsw_guard = self.hnsw.lock().await;
-        let result = hnsw_guard.search(query_emb.clone(), hnsw_guard.len(), k);
+        let result = hnsw_guard
+            .search(query_emb.clone(), hnsw_guard.len(), k)
+            .await;
         drop(hnsw_guard);
 
         let docs_guard = self.documents.lock().await;
