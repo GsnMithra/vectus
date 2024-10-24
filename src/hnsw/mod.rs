@@ -63,9 +63,8 @@ impl HNSW {
         self.entry.unwrap()
     }
 
-    pub fn insert(&mut self, embedding: &Array1<f64>, id: usize) {
+    pub async fn insert(&mut self, embedding: &Array1<f64>, id: usize) {
         let mut node = HNSWNode::new(embedding.clone(), id);
-
         let node_level = self.random_level();
         node.level = node_level;
 
@@ -77,7 +76,8 @@ impl HNSW {
 
         let mut closest_node = self.get_entry();
         for level in (node_level..=self.level).rev() {
-            closest_node = self.greedy_search(node.clone(), closest_node, level);
+            // If greedy_search involves any async operations, make it async too
+            closest_node = self.greedy_search(node.clone(), closest_node, level).await;
         }
 
         let node_id = self.nodes.len();
@@ -85,18 +85,22 @@ impl HNSW {
 
         // Connect the new node with neighbors at each level up to its own level
         for level in 0..=node_level {
-            let neighbors = self.get_neighbors(self.nodes[node_id].clone(), closest_node, level);
-            self.connect_neighbors(node_id, neighbors.clone(), level);
+            // If get_neighbors involves any async operations, make it async too
+            let neighbors = self
+                .get_neighbors(self.nodes[node_id].clone(), closest_node, level)
+                .await;
+            // If connect_neighbors involves any async operations, make it async too
+            self.connect_neighbors(node_id, neighbors.clone(), level)
+                .await;
         }
 
-        // Update max level and entry point if the new node is at a higher level
         if node_level > self.level {
             self.level = node_level;
             self.set_entry(node_id);
         }
     }
 
-    fn greedy_search(&self, target: HNSWNode, entry_point: usize, level: usize) -> usize {
+    async fn greedy_search(&self, target: HNSWNode, entry_point: usize, level: usize) -> usize {
         let mut closest_node = entry_point;
         let mut closest_dist = self.distance(&self.nodes[entry_point].embedding, &target.embedding);
 
@@ -118,7 +122,12 @@ impl HNSW {
         closest_node
     }
 
-    fn get_neighbors(&self, target: HNSWNode, entry_point: usize, level: usize) -> Vec<usize> {
+    async fn get_neighbors(
+        &self,
+        target: HNSWNode,
+        entry_point: usize,
+        level: usize,
+    ) -> Vec<usize> {
         let mut candidates = vec![entry_point];
         let mut neighbors = Vec::new();
 
@@ -135,7 +144,7 @@ impl HNSW {
         neighbors
     }
 
-    fn connect_neighbors(&mut self, node_id: usize, neighbors: Vec<usize>, level: usize) {
+    async fn connect_neighbors(&mut self, node_id: usize, neighbors: Vec<usize>, level: usize) {
         if node_id >= self.nodes.len() {
             panic!("Node ID is out of bounds");
         }
@@ -150,7 +159,7 @@ impl HNSW {
         }
     }
 
-    pub fn search(&self, query_emb: Array1<f64>, id: usize, k: usize) -> Vec<usize> {
+    pub async fn search(&self, query_emb: Array1<f64>, id: usize, k: usize) -> Vec<usize> {
         let node = HNSWNode::new(query_emb.clone(), id);
 
         if self.entry.is_none() {
@@ -159,10 +168,10 @@ impl HNSW {
 
         let mut closest_node = self.get_entry();
         for level in (0..=self.level).rev() {
-            closest_node = self.greedy_search(node.clone(), closest_node, level);
+            closest_node = self.greedy_search(node.clone(), closest_node, level).await;
         }
 
-        let neighbors = self.get_neighbors(node, closest_node, 0);
+        let neighbors = self.get_neighbors(node, closest_node, 0).await;
         neighbors
     }
 
