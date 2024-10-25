@@ -1,3 +1,4 @@
+use std::env;
 use vectus::{document::DocBuilder, metric::Metric, model::ModelType, StorageType, Vectus};
 
 #[tokio::main]
@@ -131,7 +132,11 @@ async fn main() {
             .build()
     ];
 
-    let mut vectus = Vectus::new(ModelType::OpenAI, StorageType::InMemory, Metric::Euclidean);
+    let mut vectus = Vectus::new(
+        ModelType::OpenAI(env::var("OPENAI_API_KEY").expect("OPENAI_API_KEY must be set")),
+        StorageType::InMemory,
+        Metric::Euclidean,
+    );
 
     let time_adding_before = std::time::Instant::now();
     vectus
@@ -140,7 +145,7 @@ async fn main() {
         .expect("Error adding documents");
     let time_adding_after = std::time::Instant::now();
 
-    let query = "Space exploration.".to_string();
+    let query = "space exploration.".to_string();
 
     let time_searching_before = std::time::Instant::now();
     let relevant_docs = vectus.get_k_relevant_documents(&query, 2).await;

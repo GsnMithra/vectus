@@ -20,7 +20,7 @@ struct EmbeddingData {
 }
 
 pub enum ModelType {
-    OpenAI,
+    OpenAI(String),
 }
 
 pub struct Model {
@@ -30,9 +30,9 @@ pub struct Model {
 }
 
 impl Model {
-    pub fn new(model_name: ModelType, api_key: String) -> Self {
+    pub fn new(model_name: ModelType) -> Self {
         match model_name {
-            ModelType::OpenAI => Model {
+            ModelType::OpenAI(api_key) => Model {
                 name: "text-embedding-3-large".to_string().into(),
                 url: "https://api.openai.com/v1/embeddings".to_string().into(),
                 api_key: api_key.into(),

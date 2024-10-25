@@ -9,8 +9,7 @@ use document::{DocBuilder, Document};
 use hnsw::{metric::Metric, HNSWInitializer, HNSW};
 use model::{Model, ModelType};
 use ndarray::{Array1, Array2};
-use std::env;
-use std::sync::Arc;
+use std::{fmt::format, sync::Arc};
 use tokio::sync::Mutex;
 
 #[derive(Debug)]
@@ -29,10 +28,7 @@ pub struct Vectus {
 
 impl Vectus {
     pub fn new(model_name: ModelType, storage_type: StorageType, metric: Metric) -> Vectus {
-        let model = Model::new(
-            ModelType::OpenAI,
-            env::var("OPENAI_API_KEY").expect("Please set the OPENAI_API_KEY environment variable"),
-        );
+        let model = Model::new(model_name);
 
         let initializer = HNSWInitializer {
             max_level: 12,
@@ -61,16 +57,20 @@ impl Vectus {
 
         let query_emb = Array1::from_vec(query_embedding.clone());
         let hnsw_guard = self.hnsw.lock().await;
+
         let result = hnsw_guard
             .search(query_emb.clone(), hnsw_guard.len(), k)
             .await;
-        drop(hnsw_guard);
 
         let docs_guard = self.documents.lock().await;
         let mut relevant_docs: Vec<Document> = Vec::new();
-        for i in 0..k {
-            relevant_docs.push(docs_guard[result[i]].clone());
+
+        for ix in 0..k.min(result.len()) {
+            relevant_docs.push(docs_guard[result[ix]].clone());
         }
+
+        drop(hnsw_guard);
+        drop(docs_guard);
 
         relevant_docs
     }
@@ -83,7 +83,13 @@ impl Vectus {
         let mut embeddings: Vec<Vec<f64>> = Vec::new();
 
         for doc in docs {
-            let embedding: Vec<f64> = match self.model.get_embedding(&doc.page_content).await {
+            let mut document = doc.page_content.clone();
+
+            for (k, v) in doc.metadata.iter() {
+                document.push_str(&format!("\n{} {}", k, v));
+            }
+
+            let embedding: Vec<f64> = match self.model.get_embedding(&document).await {
                 Ok(embedding) => embedding,
                 Err(e) => panic!("Error getting embedding: {}", e),
             };
@@ -111,7 +117,7 @@ impl Vectus {
             StorageType::InMemory => {
                 let mut hnsw_guard = self.hnsw.lock().await;
                 let len = hnsw_guard.len();
-                hnsw_guard.insert(&embedding, len);
+                hnsw_guard.insert(&embedding, len).await;
                 drop(hnsw_guard);
             }
             StorageType::Persistent => {
