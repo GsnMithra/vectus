@@ -2,7 +2,7 @@
 
 pub mod document;
 pub(crate) mod hnsw;
-pub mod model;
+pub(crate) mod model;
 pub use hnsw::metric;
 
 use document::{DocBuilder, Document};
@@ -19,7 +19,6 @@ pub enum StorageType {
 }
 
 pub struct Vectus {
-    pub model: Arc<Model>,
     pub embeddings: Arc<Mutex<Array2<f64>>>,
     pub documents: Arc<Mutex<Vec<Document>>>,
     storage_type: StorageType,
@@ -27,9 +26,7 @@ pub struct Vectus {
 }
 
 impl Vectus {
-    pub fn new(model_name: ModelType, storage_type: StorageType, metric: Metric) -> Vectus {
-        let model = Model::new(model_name);
-
+    pub fn new(storage_type: StorageType, metric: Metric) -> Vectus {
         let initializer = HNSWInitializer {
             max_level: 12,
             ef_construction: 350,
@@ -41,7 +38,6 @@ impl Vectus {
         };
 
         Vectus {
-            model: model.into(),
             embeddings: Mutex::new(Array2::zeros((0, 0))).into(),
             documents: Mutex::new(Vec::new()).into(),
             storage_type,
@@ -49,8 +45,15 @@ impl Vectus {
         }
     }
 
-    pub async fn get_k_relevant_documents(&self, query: &String, k: usize) -> Vec<Document> {
-        let query_embedding = match self.model.get_embedding(query).await {
+    pub async fn get_k_relevant_documents(
+        &self,
+        api_key: &String,
+        query: &String,
+        k: usize,
+    ) -> Vec<Document> {
+        let model = Model::new(ModelType::OpenAI(api_key.to_string()));
+
+        let query_embedding = match model.get_embedding(query).await {
             Ok(embedding) => embedding,
             Err(e) => panic!("Error getting embedding: {}", e),
         };
@@ -75,12 +78,17 @@ impl Vectus {
         relevant_docs
     }
 
-    pub async fn add_documents(&mut self, docs: &Vec<Document>) -> Result<(), String> {
+    pub async fn add_documents(
+        &mut self,
+        api_key: &String,
+        docs: &Vec<Document>,
+    ) -> Result<(), String> {
         if docs.is_empty() {
             return Err("No documents to add!".to_string());
         }
 
         let mut embeddings: Vec<Vec<f64>> = Vec::new();
+        let model = Model::new(ModelType::OpenAI(api_key.to_string()));
 
         for doc in docs {
             let mut document = doc.page_content.clone();
@@ -89,7 +97,7 @@ impl Vectus {
                 document.push_str(&format!("\n{} {}", k, v));
             }
 
-            let embedding: Vec<f64> = match self.model.get_embedding(&document).await {
+            let embedding: Vec<f64> = match model.get_embedding(&document).await {
                 Ok(embedding) => embedding,
                 Err(e) => panic!("Error getting embedding: {}", e),
             };
