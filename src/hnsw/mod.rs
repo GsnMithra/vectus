@@ -13,7 +13,7 @@ pub struct HNSW {
     ef_construction: usize,
     m: usize,
     m_max: usize,
-    norm: f64,
+    norm: f32,
     entry: Option<usize>,
     level: usize,
     metric: Metric,
@@ -25,7 +25,7 @@ pub struct HNSWInitializer {
     pub ef_construction: usize,
     pub m: usize,
     pub m_max: usize,
-    pub norm: f64,
+    pub norm: f32,
     pub entry: Option<usize>,
     pub metric: Metric,
 }
@@ -51,7 +51,7 @@ impl HNSW {
 
     fn random_level(&self) -> usize {
         let mut rng = rand::thread_rng();
-        let random: f64 = rng.gen_range(0.0..1.0);
+        let random: f32 = rng.gen_range(0.0..1.0);
         (-random.ln() * self.norm).floor() as usize
     }
 
@@ -63,7 +63,7 @@ impl HNSW {
         self.entry.unwrap()
     }
 
-    pub async fn insert(&mut self, embedding: &Array1<f64>, id: usize) {
+    pub async fn insert(&mut self, embedding: &Array1<f32>, id: usize) {
         let mut node = HNSWNode::new(embedding.clone(), id);
         let node_level = self.random_level();
         node.level = node_level;
@@ -159,7 +159,7 @@ impl HNSW {
         }
     }
 
-    pub async fn search(&self, query_emb: Array1<f64>, id: usize, k: usize) -> Vec<usize> {
+    pub async fn search(&self, query_emb: Array1<f32>, id: usize, k: usize) -> Vec<usize> {
         let node = HNSWNode::new(query_emb.clone(), id);
 
         if self.entry.is_none() {
@@ -175,7 +175,7 @@ impl HNSW {
         neighbors
     }
 
-    fn distance(&self, emb1: &Array1<f64>, emb2: &Array1<f64>) -> f64 {
+    fn distance(&self, emb1: &Array1<f32>, emb2: &Array1<f32>) -> f32 {
         self.metric.distance(emb1, emb2)
     }
 }

@@ -19,7 +19,7 @@ pub enum StorageType {
 }
 
 pub struct Vectus {
-    pub embeddings: Arc<Mutex<Array2<f64>>>,
+    pub embeddings: Arc<Mutex<Array2<f32>>>,
     pub documents: Arc<Mutex<Vec<Document>>>,
     storage_type: StorageType,
     hnsw: Arc<Mutex<HNSW>>,
@@ -87,7 +87,7 @@ impl Vectus {
             return Err("No documents to add!".to_string());
         }
 
-        let mut embeddings: Vec<Vec<f64>> = Vec::new();
+        let mut embeddings: Vec<Vec<f32>> = Vec::new();
         let model = Model::new(ModelType::OpenAI(api_key.to_string()));
 
         for doc in docs {
@@ -97,7 +97,7 @@ impl Vectus {
                 document.push_str(&format!("\n{} {}", k, v));
             }
 
-            let embedding: Vec<f64> = match model.get_embedding(&document).await {
+            let embedding: Vec<f32> = match model.get_embedding(&document).await {
                 Ok(embedding) => embedding,
                 Err(e) => panic!("Error getting embedding: {}", e),
             };
@@ -120,7 +120,7 @@ impl Vectus {
         Ok(())
     }
 
-    async fn store_emb_db(&self, embedding: &Array1<f64>) {
+    async fn store_emb_db(&self, embedding: &Array1<f32>) {
         match self.storage_type {
             StorageType::InMemory => {
                 let mut hnsw_guard = self.hnsw.lock().await;

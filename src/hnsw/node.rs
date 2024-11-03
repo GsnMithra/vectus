@@ -6,11 +6,11 @@ pub(super) struct HNSWNode {
     pub(super) id: usize,
     pub(super) neighbors: Vec<usize>,
     pub(super) level: usize,
-    pub(super) embedding: Arc<Array1<f64>>,
+    pub(super) embedding: Arc<Array1<f32>>,
 }
 
 impl HNSWNode {
-    pub(super) fn new(embedding: Array1<f64>, id: usize) -> HNSWNode {
+    pub(super) fn new(embedding: Array1<f32>, id: usize) -> HNSWNode {
         HNSWNode {
             id,
             level: 0,
