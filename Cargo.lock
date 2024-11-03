@@ -1376,7 +1376,7 @@ dependencies = [
 
 [[package]]
 name = "vectus"
-version = "0.1.33"
+version = "0.1.35"
 dependencies = [
  "async-openai",
  "ndarray",

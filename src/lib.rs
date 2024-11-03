@@ -51,6 +51,10 @@ impl Vectus {
         query: &String,
         k: usize,
     ) -> Vec<Document> {
+        if query.is_empty() {
+            return Vec::new();
+        }
+
         let model = Model::new(ModelType::OpenAI(api_key.to_string()));
 
         let query_embedding = match model.get_embedding(query).await {
