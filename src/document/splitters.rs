@@ -15,16 +15,16 @@ pub async fn recursive_character_text_split(
     let text_len = text.len();
 
     while start < text_len {
-        if start + max_length >= text_len {
-            result.push(
-                DocBuilder::new()
-                    .with_page_content(&text[start..].to_string())
-                    .build(),
-            );
-            break;
+        let mut end = start + max_length;
+
+        if end >= text_len {
+            end = text_len;
+        } else {
+            while !text.is_char_boundary(end) {
+                end -= 1;
+            }
         }
 
-        let mut end = start + max_length;
         let mut found_separator = false;
 
         for separator in &separators {
@@ -41,6 +41,11 @@ pub async fn recursive_character_text_split(
 
         if !found_separator {
             end = start + max_length;
+            if end < text_len {
+                while !text.is_char_boundary(end) {
+                    end -= 1;
+                }
+            }
         }
 
         result.push(
