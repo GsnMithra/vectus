@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1020 770" width="1020" height="770" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" role="img" aria-label="Diagram of an HNSW search in Vectus">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ea580c"/></marker></defs>
+<rect width="1020" height="770" rx="14" fill="#ffffff"/>
+<text x="40" y="48" font-size="22" font-weight="700" fill="#0f172a">How a search moves through the HNSW graph</text>
+<text x="40" y="76" font-size="14" fill="#475569">Start at the entry point on the top level, step to whichever neighbour is closer to the query, drop a level, repeat until level 0.</text>
+<polygon points="220.0,110.0 820.0,110.0 730.0,230.0 130.0,230.0" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="40" y="175.0" font-size="15" font-weight="700" fill="#0f172a">Level 2</text>
+<text x="838" y="150" font-size="13" fill="#475569">few nodes, long jumps</text>
+<polygon points="220.0,280.0 820.0,280.0 730.0,400.0 130.0,400.0" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="40" y="345.0" font-size="15" font-weight="700" fill="#0f172a">Level 1</text>
+<text x="838" y="320" font-size="13" fill="#475569">more nodes, shorter hops</text>
+<polygon points="220.0,450.0 820.0,450.0 730.0,570.0 130.0,570.0" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="40" y="515.0" font-size="15" font-weight="700" fill="#0f172a">Level 0</text>
+<text x="838" y="490" font-size="13" fill="#475569">every vector, local links</text>
+<line x1="296.2" y1="354.4" x2="296.2" y2="524.4" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3 4"/>
+<line x1="352.0" y1="134.0" x2="352.0" y2="304.0" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3 4"/>
+<line x1="352.0" y1="304.0" x2="352.0" y2="474.0" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3 4"/>
+<line x1="485.2" y1="294.4" x2="485.2" y2="464.4" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3 4"/>
+<line x1="548.5" y1="152.0" x2="548.5" y2="322.0" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3 4"/>
+<line x1="548.5" y1="322.0" x2="548.5" y2="492.0" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3 4"/>
+<line x1="581.5" y1="358.0" x2="581.5" y2="528.0" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3 4"/>
+<line x1="673.0" y1="316.0" x2="673.0" y2="486.0" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3 4"/>
+<line x1="352.0" y1="134.0" x2="548.5" y2="152.0" stroke="#cbd5e1" stroke-width="1.6"/>
+<line x1="296.2" y1="354.4" x2="352.0" y2="304.0" stroke="#cbd5e1" stroke-width="1.6"/>
+<line x1="352.0" y1="304.0" x2="485.2" y2="294.4" stroke="#cbd5e1" stroke-width="1.6"/>
+<line x1="485.2" y1="294.4" x2="548.5" y2="322.0" stroke="#cbd5e1" stroke-width="1.6"/>
+<line x1="548.5" y1="322.0" x2="581.5" y2="358.0" stroke="#cbd5e1" stroke-width="1.6"/>
+<line x1="581.5" y1="358.0" x2="673.0" y2="316.0" stroke="#cbd5e1" stroke-width="1.6"/>
+<line x1="296.2" y1="354.4" x2="581.5" y2="358.0" stroke="#cbd5e1" stroke-width="1.6"/>
+<line x1="224.5" y1="492.0" x2="215.5" y2="552.0" stroke="#cbd5e1" stroke-width="1.6"/>
+<line x1="224.5" y1="492.0" x2="352.0" y2="474.0" stroke="#cbd5e1" stroke-width="1.6"/>
+<line x1="215.5" y1="552.0" x2="296.2" y2="524.4" stroke="#cbd5e1" stroke-width="1.6"/>
+<line x1="296.2" y1="524.4" x2="352.0" y2="474.0" stroke="#cbd5e1" stroke-width="1.6"/>
+<line x1="296.2" y1="524.4" x2="355.0" y2="558.0" stroke="#cbd5e1" stroke-width="1.6"/>
+<line x1="355.0" y1="558.0" x2="415.0" y2="510.0" stroke="#cbd5e1" stroke-width="1.6"/>
+<line x1="415.0" y1="510.0" x2="352.0" y2="474.0" stroke="#cbd5e1" stroke-width="1.6"/>
+<line x1="415.0" y1="510.0" x2="485.2" y2="464.4" stroke="#cbd5e1" stroke-width="1.6"/>
+<line x1="415.0" y1="510.0" x2="464.2" y2="548.4" stroke="#cbd5e1" stroke-width="1.6"/>
+<line x1="464.2" y1="548.4" x2="355.0" y2="558.0" stroke="#cbd5e1" stroke-width="1.6"/>
+<line x1="485.2" y1="464.4" x2="620.8" y2="459.6" stroke="#cbd5e1" stroke-width="1.6"/>
+<line x1="620.8" y1="459.6" x2="548.5" y2="492.0" stroke="#cbd5e1" stroke-width="1.6"/>
+<line x1="548.5" y1="492.0" x2="415.0" y2="510.0" stroke="#cbd5e1" stroke-width="1.6"/>
+<line x1="464.2" y1="548.4" x2="581.5" y2="528.0" stroke="#cbd5e1" stroke-width="1.6"/>
+<line x1="548.5" y1="492.0" x2="581.5" y2="528.0" stroke="#cbd5e1" stroke-width="1.6"/>
+<line x1="581.5" y1="528.0" x2="566.5" y2="564.0" stroke="#cbd5e1" stroke-width="1.6"/>
+<line x1="464.2" y1="548.4" x2="566.5" y2="564.0" stroke="#cbd5e1" stroke-width="1.6"/>
+<line x1="581.5" y1="528.0" x2="680.2" y2="524.4" stroke="#cbd5e1" stroke-width="1.6"/>
+<line x1="673.0" y1="486.0" x2="680.2" y2="524.4" stroke="#cbd5e1" stroke-width="1.6"/>
+<line x1="620.8" y1="459.6" x2="673.0" y2="486.0" stroke="#cbd5e1" stroke-width="1.6"/>
+<line x1="673.0" y1="486.0" x2="746.5" y2="468.0" stroke="#cbd5e1" stroke-width="1.6"/>
+<line x1="746.5" y1="468.0" x2="680.2" y2="524.4" stroke="#cbd5e1" stroke-width="1.6"/>
+<line x1="566.5" y1="564.0" x2="680.2" y2="524.4" stroke="#cbd5e1" stroke-width="1.6"/>
+<polygon points="706.0,195.0 708.6,202.4 716.5,202.6 710.3,207.4 712.5,214.9 706.0,210.5 699.5,214.9 701.7,207.4 695.5,202.6 703.4,202.4" fill="#4f46e5" fill-opacity="0.3"/>
+<polygon points="706.0,365.0 708.6,372.4 716.5,372.6 710.3,377.4 712.5,384.9 706.0,380.5 699.5,384.9 701.7,377.4 695.5,372.6 703.4,372.4" fill="#4f46e5" fill-opacity="0.3"/>
+<polygon points="706.0,535.0 708.6,542.4 716.5,542.6 710.3,547.4 712.5,554.9 706.0,550.5 699.5,554.9 701.7,547.4 695.5,542.6 703.4,542.4" fill="#4f46e5" fill-opacity="1.0"/>
+<line x1="361.0" y1="134.8" x2="538.5" y2="151.1" stroke="#ea580c" stroke-width="3" marker-end="url(#arrow)"/>
+<line x1="554.6" y1="328.6" x2="574.7" y2="350.6" stroke="#ea580c" stroke-width="3" marker-end="url(#arrow)"/>
+<line x1="589.7" y1="354.2" x2="663.9" y2="320.2" stroke="#ea580c" stroke-width="3" marker-end="url(#arrow)"/>
+<line x1="674.7" y1="494.8" x2="678.4" y2="514.6" stroke="#ea580c" stroke-width="3" marker-end="url(#arrow)"/>
+<line x1="548.5" y1="161.0" x2="548.5" y2="311.0" stroke="#ea580c" stroke-width="2.5" stroke-dasharray="6 5" marker-end="url(#arrow)"/>
+<text x="560.5" y="260.0" font-size="12" font-style="italic" fill="#ea580c">drop a level</text>
+<line x1="673.0" y1="325.0" x2="673.0" y2="475.0" stroke="#ea580c" stroke-width="2.5" stroke-dasharray="6 5" marker-end="url(#arrow)"/>
+<text x="685.0" y="430.0" font-size="12" font-style="italic" fill="#ea580c">drop a level</text>
+<circle cx="352.0" cy="134.0" r="7" fill="#ea580c" stroke="#ffffff" stroke-width="2"/>
+<circle cx="548.5" cy="152.0" r="7" fill="#ea580c" stroke="#ffffff" stroke-width="2"/>
+<circle cx="296.2" cy="354.4" r="6" fill="#64748b" stroke="#ffffff" stroke-width="2"/>
+<circle cx="352.0" cy="304.0" r="6" fill="#64748b" stroke="#ffffff" stroke-width="2"/>
+<circle cx="485.2" cy="294.4" r="6" fill="#64748b" stroke="#ffffff" stroke-width="2"/>
+<circle cx="548.5" cy="322.0" r="7" fill="#ea580c" stroke="#ffffff" stroke-width="2"/>
+<circle cx="581.5" cy="358.0" r="7" fill="#ea580c" stroke="#ffffff" stroke-width="2"/>
+<circle cx="673.0" cy="316.0" r="7" fill="#ea580c" stroke="#ffffff" stroke-width="2"/>
+<circle cx="224.5" cy="492.0" r="6" fill="#64748b" stroke="#ffffff" stroke-width="2"/>
+<circle cx="215.5" cy="552.0" r="6" fill="#64748b" stroke="#ffffff" stroke-width="2"/>
+<circle cx="296.2" cy="524.4" r="6" fill="#64748b" stroke="#ffffff" stroke-width="2"/>
+<circle cx="352.0" cy="474.0" r="6" fill="#64748b" stroke="#ffffff" stroke-width="2"/>
+<circle cx="355.0" cy="558.0" r="6" fill="#64748b" stroke="#ffffff" stroke-width="2"/>
+<circle cx="415.0" cy="510.0" r="6" fill="#64748b" stroke="#ffffff" stroke-width="2"/>
+<circle cx="485.2" cy="464.4" r="6" fill="#64748b" stroke="#ffffff" stroke-width="2"/>
+<circle cx="464.2" cy="548.4" r="6" fill="#64748b" stroke="#ffffff" stroke-width="2"/>
+<circle cx="548.5" cy="492.0" r="6" fill="#64748b" stroke="#ffffff" stroke-width="2"/>
+<circle cx="620.8" cy="459.6" r="6" fill="#64748b" stroke="#ffffff" stroke-width="2"/>
+<circle cx="581.5" cy="528.0" r="6" fill="#64748b" stroke="#ffffff" stroke-width="2"/>
+<circle cx="673.0" cy="486.0" r="7" fill="#ea580c" stroke="#ffffff" stroke-width="2"/>
+<circle cx="746.5" cy="468.0" r="6" fill="#64748b" stroke="#ffffff" stroke-width="2"/>
+<circle cx="680.2" cy="524.4" r="7" fill="#ea580c" stroke="#ffffff" stroke-width="2"/>
+<circle cx="566.5" cy="564.0" r="6" fill="#64748b" stroke="#ffffff" stroke-width="2"/>
+<circle cx="680.2" cy="524.4" r="13" fill="none" stroke="#059669" stroke-width="2.5"/>
+<circle cx="673.0" cy="486.0" r="13" fill="none" stroke="#059669" stroke-width="2.5"/>
+<circle cx="566.5" cy="564.0" r="13" fill="none" stroke="#059669" stroke-width="2.5"/>
+<circle cx="352.0" cy="134.0" r="13" fill="none" stroke="#ea580c" stroke-width="2"/>
+<text x="332.0" y="112.0" font-size="13" font-weight="600" fill="#ea580c" text-anchor="middle">entry point</text>
+<text x="722.0" y="551.0" font-size="13" font-weight="600" fill="#4f46e5">query</text>
+<text x="416.5" y="596.0" font-size="13" font-weight="600" fill="#059669">k results, gathered from the closest node outward</text>
+<g transform="translate(60,655)"><circle cx="0" cy="0" r="6" fill="#64748b"/></g>
+<text x="80" y="660" font-size="13" fill="#475569">a stored vector</text>
+<g transform="translate(238.0,655)"><polygon points="0.0,-10.0 2.4,-3.2 9.5,-3.1 3.8,1.2 5.9,8.1 0.0,4.0 -5.9,8.1 -3.8,1.2 -9.5,-3.1 -2.4,-3.2" fill="#4f46e5" fill-opacity="1.0"/></g>
+<text x="258.0" y="660" font-size="13" fill="#475569">the query</text>
+<g transform="translate(372.8,655)"><line x1="-12" y1="0" x2="10" y2="0" stroke="#ea580c" stroke-width="3" marker-end="url(#arrow)"/></g>
+<text x="392.8" y="660" font-size="13" fill="#475569">greedy step</text>
+<g transform="translate(522.0,655)"><circle cx="0" cy="0" r="9" fill="none" stroke="#059669" stroke-width="2.5"/></g>
+<text x="542.0" y="660" font-size="13" fill="#475569">returned</text>
+<g transform="translate(649.6,655)"><line x1="0" y1="-10" x2="0" y2="10" stroke="#94a3b8" stroke-dasharray="3 4"/></g>
+<text x="669.6" y="660" font-size="13" fill="#475569">same node one level down</text>
+<text x="40" y="705" font-size="13" fill="#475569"><tspan font-weight="700" fill="#0f172a">Inserting</tspan> works the same way: each new vector draws a random top level ⌊−ln(U) × 3⌋, descends greedily to it,</text>
+<text x="40" y="725" font-size="13" fill="#475569">then links both ways to up to 32 neighbours on every level it lives on. A vector that lands higher than everything else becomes the new entry point.</text>
+</svg>

@@ -1,0 +1,23 @@
+graph TB
+    subgraph ingest["1. Adding documents"]
+        direction LR
+        T["Raw text"] -->|"text-splitter<br/>chunks ≤ 1000 chars"| D["Documents<br/>content + metadata"]
+        D -->|"content + metadata<br/>as one string"| E1["OpenAI embedding<br/>text-embedding-3-large"]
+        E1 -->|"insert"| H[("HNSW graph<br/>in memory")]
+    end
+    subgraph query["2. Querying"]
+        direction LR
+        Q["Query text"] --> E2["OpenAI embedding<br/>text-embedding-3-large"]
+        E2 -->|"search"| S["Greedy descent<br/>top level → level 0"]
+        S -->|"first k hits"| R["Top k documents"]
+    end
+    H -.->|"search walks this graph"| S
+
+    classDef text fill:#eef2ff,stroke:#6366f1,color:#1e1b4b
+    classDef embed fill:#fdf4ff,stroke:#c026d3,color:#4a044e
+    classDef graphnode fill:#fff7ed,stroke:#ea580c,color:#431407
+    classDef result fill:#ecfdf5,stroke:#059669,color:#022c22
+    class T,D,Q text
+    class E1,E2 embed
+    class H,S graphnode
+    class R result

@@ -4,6 +4,19 @@
 
 Vectus uses a custom implementation of the **Hierarchical Navigable Small World (HNSW)** algorithm, allowing for scalable and fast nearest neighbor search across high-dimensional spaces. It includes advanced indexing techniques, such as graph-based structures and key-value store functionalities, all built with Rust for optimal performance.
 
+## How it works
+
+![How documents and queries flow through Vectus](diagrams/vectus-pipeline.svg)
+
+1. **Split:** `recursive_character_text_split` cuts long text into chunks of up to 1,000 characters (overlap optional) and wraps each one in a `Document` with metadata.
+2. **Embed:** `add_documents` joins each document's content and metadata into one string and embeds it with OpenAI `text-embedding-3-large`.
+3. **Index:** each embedding is inserted into the in-memory HNSW graph.
+4. **Search:** `get_k_relevant_documents` embeds the query the same way, walks the graph, and returns the top `k` documents.
+
+![How a search moves through the HNSW graph](diagrams/hnsw-search.svg)
+
+The graph has levels. Higher levels hold fewer vectors joined by long links, so a search covers ground quickly up there. Level 0 holds every vector with short local links. A search starts at the entry point on the top level, keeps stepping to whichever neighbour is closer to the query, drops a level when no neighbour is closer, and finishes at level 0.
+
 ## Features
 
 -   **Graph-based Indexing**: Efficient similarity search using the HNSW algorithm.
